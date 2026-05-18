@@ -10,7 +10,7 @@ from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 
 from database.database import create_tables
-from routers import text_to_video, face_swap, history
+from routers import text_to_video, face_swap, history, auth
 from services.mock_assets import ensure_mock_sample
 
 # ── Directory bootstrap ────────────────────────────────────────────────────
@@ -29,7 +29,16 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:8080",
+        "http://127.0.0.1:8080",
+        "http://tknsx.cloud:8080",
+        "https://tknsx.cloud:8080",
+        "http://tknsx.cloud",
+        "https://tknsx.cloud",
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -39,6 +48,7 @@ app.add_middleware(
 app.mount("/outputs", StaticFiles(directory="outputs"), name="outputs")
 
 # ── Routers ────────────────────────────────────────────────────────────────
+app.include_router(auth.router, prefix="/api/auth")
 app.include_router(text_to_video.router, prefix="/api/text-to-video")
 app.include_router(face_swap.router, prefix="/api/face-swap")
 app.include_router(history.router, prefix="/api/history")

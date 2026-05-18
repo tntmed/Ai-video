@@ -15,8 +15,14 @@ import { getVideoProvider, getCredentials, VIDEO_PROVIDERS } from '../utils/cred
 
 const ASPECT_RATIOS = ['16:9', '9:16', '1:1']
 const ASPECT_RATIOS_OPENROUTER = ['16:9', '9:16']
-const DURATIONS     = ['5', '10']
-const DURATIONS_OPENROUTER = ['4', '6', '8']
+const DURATIONS = ['5', '10']
+
+function openRouterDurations(model = '') {
+  const m = model.toLowerCase()
+  if (m.includes('veo')) return ['4', '6', '8']
+  if (m.includes('wan') || m.includes('kling')) return ['5', '10']
+  return ['5', '8', '10']
+}
 const KLING_MODES   = [{ value: 'std', label: 'Standard' }, { value: 'pro', label: 'Pro' }]
 const POLL_MS       = 3000
 
@@ -53,7 +59,8 @@ export default function TextToVideo() {
       const provider = getVideoProvider()
       setVideoProvider(provider)
       if (provider === 'openrouter') {
-        setDuration((d) => (DURATIONS_OPENROUTER.includes(d) ? d : '8'))
+        const opts = openRouterDurations(selectedModel)
+        setDuration((d) => (opts.includes(d) ? d : opts[0]))
         setAspectRatio((a) => (ASPECT_RATIOS_OPENROUTER.includes(a) ? a : '16:9'))
       }
     }
@@ -79,10 +86,19 @@ export default function TextToVideo() {
       .catch(() => {})
   }, [])
 
+  useEffect(() => {
+    if (videoProvider !== 'openrouter') return
+    const opts = openRouterDurations(selectedModel)
+    setDuration((d) => (opts.includes(d) ? d : opts[0]))
+    if (selectedModel.toLowerCase().includes('veo')) {
+      setAspectRatio((a) => (ASPECT_RATIOS_OPENROUTER.includes(a) ? a : '16:9'))
+    }
+  }, [selectedModel, videoProvider])
+
   // ── Idea & settings ───────────────────────────────────────────────────
   const [idea, setIdea]               = useState('')
   const [aspectRatio, setAspectRatio] = useState('16:9')
-  const [duration, setDuration]       = useState('8')
+  const [duration, setDuration]       = useState('5')
   const [klingMode, setKlingMode]     = useState('std')
 
   // ── Reference video ───────────────────────────────────────────────────
@@ -248,7 +264,7 @@ export default function TextToVideo() {
 
   const isOpenRouter       = videoProvider === 'openrouter'
   const aspectOptions      = isOpenRouter ? ASPECT_RATIOS_OPENROUTER : ASPECT_RATIOS
-  const durationOptions    = isOpenRouter ? DURATIONS_OPENROUTER : DURATIONS
+  const durationOptions    = isOpenRouter ? openRouterDurations(selectedModel) : DURATIONS
   const hasOpenRouterKey   = Boolean(getCredentials().openrouter?.trim())
   const wrongProviderHint  = hasOpenRouterKey && !isOpenRouter
   const isGeneratingPrompt = phase === 'generating-prompt'

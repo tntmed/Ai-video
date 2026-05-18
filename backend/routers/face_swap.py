@@ -7,12 +7,13 @@ from typing import Optional
 from fastapi import APIRouter, Depends, File, Form, Header, UploadFile, HTTPException
 from sqlalchemy.orm import Session
 
+from dependencies.auth import get_current_user
 from database.database import get_db
 from database.models import VideoTask
 from schemas.video_schemas import StartFaceSwapResponse, TaskStatusResponse
 from services import face_swap_service
 
-router = APIRouter(tags=["face-swap"])
+router = APIRouter(tags=["face-swap"], dependencies=[Depends(get_current_user)])
 
 UPLOADS_DIR = Path("uploads")
 OUTPUTS_DIR = Path("outputs")

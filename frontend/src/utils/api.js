@@ -1,13 +1,17 @@
 import axios from 'axios'
 import { getCredentials } from './credentials'
+import { getToken, clearSession } from './auth'
 
 const api = axios.create({
   baseURL: '/api',
   timeout: 60_000,
 })
 
-// Attach credential headers automatically
+// Attach auth + API credential headers automatically
 api.interceptors.request.use((config) => {
+  const token = getToken()
+  if (token) config.headers.Authorization = `Bearer ${token}`
+
   const { openrouter, klingId, klingSecret, replicate } = getCredentials()
   if (openrouter)  config.headers['X-OpenRouter-Key']   = openrouter
   if (klingId)     config.headers['X-Kling-Key-Id']     = klingId
@@ -19,8 +23,15 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (r) => r,
   (err) => {
+    if (err.response?.status === 401 && !err.config?.url?.includes('/auth/login')) {
+      clearSession()
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login'
+      }
+    }
+    const detail = err.response?.data?.detail
     const msg =
-      err.response?.data?.detail ||
+      (typeof detail === 'string' ? detail : detail?.message) ||
       err.response?.data?.message ||
       err.message ||
       'An unexpected error occurred'

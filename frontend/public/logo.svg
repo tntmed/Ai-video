@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="64" y1="48" x2="448" y2="464" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="160" y1="120" x2="360" y2="280" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#0a0a15"/>
+  <rect x="56" y="56" width="400" height="400" rx="88" fill="url(#bg)"/>
+  <rect x="56" y="56" width="400" height="200" rx="88" fill="url(#shine)"/>
+  <!-- clapper top -->
+  <path d="M128 168h256l-32-48H160l-32 48z" fill="#0a0a15" fill-opacity="0.25"/>
+  <path d="M144 152l40-40h48l-24 40h-64zm96 0l32-40h56l-40 40h-48zm88 0l24-40h40l-48 40h-16z" fill="#ffffff" fill-opacity="0.9"/>
+  <!-- play button -->
+  <circle cx="256" cy="292" r="72" fill="#ffffff" fill-opacity="0.16"/>
+  <path d="M236 252v80l64-40-64-40z" fill="#ffffff"/>
+  <!-- AI spark -->
+  <path d="M360 148l8 20 20 8-20 8-8 20-8-20-20-8 20-8 8-20z" fill="#ffffff" fill-opacity="0.85"/>
+</svg>

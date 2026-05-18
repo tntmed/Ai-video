@@ -4,6 +4,8 @@ import httpx
 from pathlib import Path
 from typing import Optional
 from fastapi import APIRouter, Depends, Header, HTTPException
+
+from dependencies.auth import get_current_user
 from sqlalchemy.orm import Session
 
 from database.database import get_db
@@ -24,7 +26,7 @@ from schemas.video_schemas import (
 from services import openrouter_service, kling_service, openrouter_video_service
 from services.mock_assets import MOCK_SAMPLE_FILENAME
 
-router = APIRouter(tags=["text-to-video"])
+router = APIRouter(tags=["text-to-video"], dependencies=[Depends(get_current_user)])
 
 OUTPUTS_DIR = Path("outputs")
 

@@ -136,15 +136,20 @@ def _progress_for_status(api_status: str, normalized: str) -> int:
     return 40
 
 
-def _snap_duration(duration: int, model: str) -> int:
-    """Veo models only accept 4, 6, or 8 seconds."""
+def _allowed_durations(model: str) -> tuple[int, ...]:
     m = model.lower()
     if "veo" in m:
-        allowed = (4, 6, 8)
-        if duration in allowed:
-            return duration
-        return min(allowed, key=lambda x: abs(x - duration))
-    return max(1, duration)
+        return (4, 6, 8)
+    if "wan" in m or "kling" in m:
+        return (5, 10)
+    return (5, 8, 10)
+
+
+def _snap_duration(duration: int, model: str) -> int:
+    allowed = _allowed_durations(model)
+    if duration in allowed:
+        return duration
+    return min(allowed, key=lambda x: abs(x - duration))
 
 
 def _normalize_aspect_ratio(aspect_ratio: str, model: str) -> str:
@@ -271,9 +276,10 @@ async def start_generation(
     if r.status_code in (400, 422):
         detail = await _parse_error_response(r)
         print(f"[OR-Video] {r.status_code} error: {detail}")
+        allowed = _allowed_durations(model)
         raise ValueError(
             f"OpenRouter ปฏิเสธคำขอ: {detail}\n"
-            f"โมเดล Veo รองรับ duration 4/6/8 วินาที และ aspect 16:9 หรือ 9:16 เท่านั้น"
+            f"โมเดล {model} ลองใช้ duration {', '.join(map(str, allowed))} วินาที"
         )
     if r.status_code == 404:
         detail = await _parse_error_response(r)

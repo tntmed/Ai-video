@@ -1,11 +1,12 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from dependencies.auth import get_current_user
 from database.database import get_db
 from database.models import VideoTask
 from schemas.video_schemas import HistoryItem, HistoryResponse
 
-router = APIRouter(tags=["history"])
+router = APIRouter(tags=["history"], dependencies=[Depends(get_current_user)])
 
 
 @router.get("", response_model=HistoryResponse)
